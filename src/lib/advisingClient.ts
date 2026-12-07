@@ -47,12 +47,12 @@ export class EWUMateAdvisingClient {
 
   /** Rejects non-2xx responses instead of returning the error body as a result. */
   private async json<T = any>(res: Response): Promise<T> {
-    const body = await res.json().catch(() => null);
     if (!res.ok) {
+      const body = await res.json().catch(() => null);
       const detail = body && (body.detail || body.error || body.message);
       throw new Error(`Advising service ${res.status}${detail ? `: ${detail}` : ''}`);
     }
-    return body as T;
+    return (await res.json()) as T;
   }
 
   /**
