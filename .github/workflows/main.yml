@@ -30,9 +30,7 @@ jobs:
         run: |
           echo "VITE_SUPABASE_URL=${{ secrets.VITE_SUPABASE_URL }}" >> .env
           echo "VITE_SUPABASE_ANON_KEY=${{ secrets.VITE_SUPABASE_ANON_KEY }}" >> .env
-          echo "VITE_AZURE_FUNCTION_KEY=${{ secrets.VITE_AZURE_FUNCTION_KEY }}" >> .env
-          echo "VITE_AZURE_FUNCTION_URL=${{ secrets.VITE_AZURE_FUNCTION_URL }}" >> .env
-          echo "VITE_GOOGLE_CLIENT_ID=${{ secrets.VITE_GOOGLE_CLIENT_ID }}" >> .env
+          echo "VITE_AZURE_FUNCTION_URL=${{ secrets.VITE_AZURE_FUNCTION_URL || 'https://ewumate-api-flex.azurewebsites.net' }}" >> .env
 
       - name: Build
         run: npm run build
