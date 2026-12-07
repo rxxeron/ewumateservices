@@ -39,8 +39,20 @@ export interface JobStatus {
 export class EWUMateAdvisingClient {
   private baseUrl: string;
 
-  constructor(baseUrl: string = 'https://ewu-advising-automation.azurewebsites.net') {
+  /** baseUrl is required: there is no deployed default advising service. */
+  constructor(baseUrl: string) {
+    if (!baseUrl) throw new Error('EWUMateAdvisingClient: an advising service URL is required');
     this.baseUrl = baseUrl.replace(/\/$/, '');
+  }
+
+  /** Rejects non-2xx responses instead of returning the error body as a result. */
+  private async json<T = any>(res: Response): Promise<T> {
+    const body = await res.json().catch(() => null);
+    if (!res.ok) {
+      const detail = body && (body.detail || body.error || body.message);
+      throw new Error(`Advising service ${res.status}${detail ? `: ${detail}` : ''}`);
+    }
+    return body as T;
   }
 
   /**
@@ -52,7 +64,7 @@ export class EWUMateAdvisingClient {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ combinations }),
     });
-    return res.json();
+    return this.json(res);
   }
 
   /**
@@ -72,7 +84,7 @@ export class EWUMateAdvisingClient {
         anti_bot_stealth: options.antiBotStealth !== false,
       }),
     });
-    return res.json();
+    return this.json(res);
   }
 
   /**
@@ -80,7 +92,7 @@ export class EWUMateAdvisingClient {
    */
   async getJobStatus(jobId: string): Promise<JobStatus> {
     const res = await fetch(`${this.baseUrl}/api/v1/advising/status/${jobId}`);
-    return res.json();
+    return this.json(res);
   }
 
   /**
@@ -90,7 +102,7 @@ export class EWUMateAdvisingClient {
     const res = await fetch(`${this.baseUrl}/api/v1/advising/cancel/${jobId}`, {
       method: 'POST',
     });
-    return res.json();
+    return this.json(res);
   }
 
   /**
@@ -98,6 +110,6 @@ export class EWUMateAdvisingClient {
    */
   async getCoursesCatalog() {
     const res = await fetch(`${this.baseUrl}/api/courses`);
-    return res.json();
+    return this.json(res);
   }
 }
